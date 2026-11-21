@@ -1,3 +1,5 @@
+import abilities from "../data/ability.json" with { type: "json" };
+
 const buttonsContainer = document.querySelector(".area-pulsanti");
 
 function getSpriteUrl(sprite) {
@@ -69,6 +71,142 @@ function getMoveDetails(move) {
 }
 
 let tooltipId = 0;
+const STAT_LABELS = {
+  hp: "Punti vita",
+  atk: "Attacco",
+  def: "Difesa",
+  matk: "Attacco magico",
+  mdef: "Difesa magica",
+  spd: "Velocità",
+};
+
+function formatStat(value) {
+  return typeof value === "number" && Number.isFinite(value)
+    ? String(Number(value.toFixed(1)))
+    : "N/D";
+}
+
+function appendTooltipRow(container, label, value) {
+  const row = document.createElement("div");
+  row.className = "card-tooltip-row";
+
+  const title = document.createElement("strong");
+  title.textContent = `${label}: `;
+
+  const text = document.createElement("span");
+  text.textContent = value;
+
+  row.append(title, text);
+  container.appendChild(row);
+}
+
+function appendStatTooltipRow(container, label, base, current) {
+  const row = document.createElement("div");
+  row.className = "card-tooltip-row";
+
+  const title = document.createElement("strong");
+  title.textContent = `${label}: `;
+  row.appendChild(title);
+
+  const currentValue = document.createElement("span");
+  currentValue.textContent = formatStat(current);
+  row.appendChild(currentValue);
+
+  if (
+    typeof base === "number" &&
+    Number.isFinite(base) &&
+    typeof current === "number" &&
+    Number.isFinite(current)
+  ) {
+    const difference = Number((current - base).toFixed(1));
+    if (difference !== 0) {
+      const change = document.createElement("span");
+      change.className =
+        difference > 0
+          ? "card-tooltip-change card-tooltip-change-positive"
+          : "card-tooltip-change card-tooltip-change-negative";
+      change.textContent =
+        difference > 0
+          ? `+${formatStat(difference)}`
+          : formatStat(difference);
+      row.appendChild(change);
+    }
+  }
+
+  const baseValue = document.createElement("span");
+  baseValue.className = "card-tooltip-base";
+  baseValue.textContent = ` ${formatStat(base)}`;
+  row.appendChild(baseValue);
+
+  container.appendChild(row);
+}
+
+function renderCharacterTooltip(card, character) {
+  const ability = abilities.find((item) => item.id === character.ability);
+  const tooltip = document.createElement("div");
+  const tooltipIdValue = `character-tooltip-${tooltipId++}`;
+
+  tooltip.className = "card-tooltip";
+  tooltip.id = tooltipIdValue;
+  tooltip.setAttribute("role", "tooltip");
+
+  const title = document.createElement("strong");
+  title.className = "card-tooltip-title";
+  title.textContent = `${character.name}`;
+  tooltip.appendChild(title);
+
+  const statsTitle = document.createElement("strong");
+  statsTitle.className = "card-tooltip-section";
+  statsTitle.textContent = "Statistiche";
+  tooltip.appendChild(statsTitle);
+
+  Object.entries(STAT_LABELS).forEach(([stat, label]) => {
+    const base = stat === "hp" ? character.stats.hp : character.stats[stat];
+    const current =
+      stat === "hp"
+        ? character.stats_instance.max_hp
+        : character.stats_instance[stat];
+    appendStatTooltipRow(tooltip, label, base, current);
+  });
+
+  appendTooltipRow(
+    tooltip,
+    "Tipo",
+    character.type.join(", ") || "Nessuno",
+  );
+  appendTooltipRow(
+    tooltip,
+    "Archetipo",
+    character.archetype || "Nessuno",
+  );
+  appendTooltipRow(
+    tooltip,
+    "Abilità",
+    ability
+      ? `${ability.name}: ${ability.description}`
+      : "Non specificata",
+  );
+
+  if (character.crisis || character.actived_ability) {
+    appendTooltipRow(
+      tooltip,
+      "Stato",
+      [
+        character.crisis ? "In crisi" : null,
+        character.actived_ability ? "Abilità speciale già attivata" : null,
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    );
+  }
+
+  card.appendChild(tooltip);
+  card.classList.add("card-con-tooltip");
+  card.tabIndex = 0;
+  card.setAttribute("role", "group");
+  card.setAttribute("aria-label", `${character.name}, livello ${character.level}`);
+  card.setAttribute("aria-describedby", tooltipIdValue);
+}
 
 // Aggiunge una finestra informativa ai soli pulsanti che hanno i dettagli di una
 // mossa. Il nome rimane sempre visibile e il tooltip viene mostrato dal CSS solo
@@ -181,6 +319,11 @@ export function updateCards(char_ist, activeId = -1) {
       // Slot vuoto (nessun personaggio in quella posizione)
       el.innerHTML = "";
       el.classList.remove("active", "ko");
+      el.classList.remove("card-con-tooltip");
+      el.removeAttribute("tabindex");
+      el.removeAttribute("role");
+      el.removeAttribute("aria-label");
+      el.removeAttribute("aria-describedby");
       return;
     }
 
@@ -227,6 +370,7 @@ function renderCard(el, c, isActive) {
         </div>
     `;
 
+  renderCharacterTooltip(el, c);
   el.classList.toggle("active", isActive);
   el.classList.toggle("ko", !c.alive);
 }
