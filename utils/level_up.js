@@ -10,14 +10,22 @@ function lv_up(character) {
 
   const newStats = {};
   for (let stat in baseStats) {
-    const growth_per_lv = baseStats[stat] * 0.1 + archBonus[stat] * 0.6;
+    const growth_per_lv = baseStats[stat] * 0.2 + archBonus[stat] * 0.4;
     newStats[stat] = Number((currentStats[stat] + growth_per_lv).toFixed(1));
   }
 
+  const oldMaxHp = character.stats_instance?.max_hp ?? currentStats.hp;
+  const oldHp = character.stats_instance?.hp ?? oldMaxHp;
+  const hpIncrease = newStats.hp - oldMaxHp;
+  const newHp = oldHp <= 0
+    ? 0
+    : Number(Math.min(newStats.hp, oldHp + hpIncrease).toFixed(1));
+
   character.stats = newStats;
   character.stats_instance = {
-    max_hp: newStats.hp,
     ...newStats,
+    max_hp: newStats.hp,
+    hp: newHp,
   };
 
   char_ist[character.id_instance] = character;

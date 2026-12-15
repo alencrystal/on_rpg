@@ -1,0 +1,187 @@
+html,
+body {
+  overflow: hidden;
+}
+
+.menu-pre-partita {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #101820;
+  font-family: "Press Start 2P", monospace;
+}
+
+.menu-pre-partita[hidden],
+.contenitore-principale[hidden] {
+  display: none;
+}
+
+.menu-sfondo {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(rgb(8 20 29 / 18%), rgb(8 20 29 / 68%)),
+    url("assets/background_castle.png") center / cover no-repeat;
+  image-rendering: pixelated;
+  transform: scale(1.02);
+  animation: menu-pan 18s ease-in-out infinite alternate;
+}
+
+.menu-sfondo::after {
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(
+      to bottom,
+      rgb(255 255 255 / 3%) 0,
+      rgb(255 255 255 / 3%) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+  content: "";
+  pointer-events: none;
+}
+
+.menu-contenuto {
+  position: relative;
+  z-index: 1;
+  width: min(720px, calc(100% - 40px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(42px, 8vh, 72px);
+  text-align: center;
+}
+
+.titolo-menu {
+  max-width: 100%;
+  color: #f7f4df;
+  font-size: clamp(38px, 7vw, 84px);
+  line-height: 1.25;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  text-shadow:
+    5px 0 #b64b45,
+    0 5px #5b3444,
+    8px 8px 0 rgb(14 25 31 / 72%);
+  animation: titolo-arrivo 700ms steps(5, end) both;
+}
+
+.menu-pulsanti {
+  width: min(380px, 82vw);
+  display: grid;
+  gap: 16px;
+}
+
+.menu-pulsante {
+  min-height: 58px;
+  border: 4px solid #e9e4c8;
+  border-radius: 0;
+  background: #252d35;
+  box-shadow:
+    5px 5px 0 #10171d,
+    inset 0 0 0 3px #3e4a54;
+  color: #f7f4df;
+  font-family: inherit;
+  font-size: clamp(12px, 1.5vw, 16px);
+  letter-spacing: 0;
+  cursor: pointer;
+  text-transform: uppercase;
+  transition:
+    transform 80ms steps(2, end),
+    background-color 80ms linear,
+    color 80ms linear;
+}
+
+.menu-pulsante-principale {
+  min-height: 68px;
+  background: #a84f49;
+  border-color: #f1d2a4;
+  box-shadow:
+    6px 6px 0 #542f38,
+    inset 0 0 0 3px #d47761;
+}
+
+.menu-pulsante:not(:disabled):hover,
+.menu-pulsante:not(:disabled):focus-visible {
+  background: #d4cfa9;
+  color: #1d252b;
+  outline: none;
+  transform: translate(-2px, -2px);
+  box-shadow:
+    7px 7px 0 #10171d,
+    inset 0 0 0 3px #f7f4df;
+}
+
+.menu-pulsante:active {
+  transform: translate(4px, 4px);
+  box-shadow: 1px 1px 0 #10171d;
+}
+
+.menu-pulsante:disabled {
+  border-color: #888b82;
+  background: rgb(44 52 58 / 78%);
+  box-shadow: 4px 4px 0 rgb(16 23 29 / 70%);
+  color: #aaa;
+  cursor: not-allowed;
+  opacity: 0.72;
+}
+
+.menu-uscita {
+  animation: menu-uscita 220ms steps(4, end) forwards;
+}
+
+@keyframes menu-pan {
+  from {
+    transform: scale(1.02) translateX(-0.35%);
+  }
+  to {
+    transform: scale(1.06) translateX(0.35%);
+  }
+}
+
+@keyframes titolo-arrivo {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes menu-uscita {
+  to {
+    opacity: 0;
+    transform: scale(1.03);
+  }
+}
+
+@media (max-width: 600px) {
+  .menu-contenuto {
+    gap: 38px;
+  }
+
+  .titolo-menu {
+    text-shadow:
+      3px 0 #b64b45,
+      0 3px #5b3444,
+      5px 5px 0 rgb(14 25 31 / 72%);
+  }
+
+  .menu-pulsanti {
+    gap: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-sfondo,
+  .titolo-menu,
+  .menu-uscita {
+    animation: none;
+  }
+}

@@ -35,36 +35,40 @@ function battleOver() {
     return aliveTeams.size <= 1;
 }
 
-// Create two teams
-for (let i = 0; i < 2; i++){
+async function startBattle() {
+    // Create two teams
+    for (let i = 0; i < 2; i++) {
+        // Create three characters per team
+        for (let j = 0; j < 3; j++) {
+            let character = "character" + num_char;
+            character = create_character();
 
-    // Create three characters per team
-    for (let j = 0; j < 3; j++){
-        let character = "character" + num_char;
-        character = create_character();
+            char_ist.push(character);
+            [field1, character] = add_to_field(field1, character, i);
 
-        char_ist.push(character);
-        [field1, character] = add_to_field(field1, character, i);
-
-        for (let k = 0; k < 3; k++){
-            add_attack(char_ist[num_char]);
+            for (let k = 0; k < 3; k++) {
+                add_attack(char_ist[num_char]);
+            }
+            num_char++;
         }
-        num_char++;
-    }  
+    }
+
+    // -1 is for all character, starting ability
+    check_ability(-1, "start_battle");
+    battle_order_update();
+    console.log("Battle started!\n");
+
+    // Battle loop
+    while (!battleOver()) {
+        await next_turn();
+    }
+
+    console.log('Battle ended');
 }
 
-// -1 is for all character, starting ability
-check_ability(-1, "start_battle");
-battle_order_update();
-console.log("Battle started!\n");
-// console.log(JSON.stringify(char_ist[0], null, 2))
-
-// Battle loop
-while (!battleOver()) {
-    await next_turn();
-}
-
-console.log('Battle ended');
+window.addEventListener("start-battle", () => {
+    void startBattle();
+}, { once: true });
 
 
 //lv_up(char_ist[0]);

@@ -4,9 +4,15 @@ import alter_stat from "./edit_stat.js";
 //id character, type ability, id istance of the defender, the attack used
 function check_ability(char_id = -1, ability_type, defender = null, attack = null){
     let item = 0;
+
+    if (char_id !== -1 && !char_ist[char_id]?.alive) {
+        return item;
+    }
+
     switch (ability_type) {
         case "start_battle":
                 for (let i = 0; i < char_ist.length; i++) {
+                    if (!char_ist[i].alive) continue;
                     switch (char_ist[i].ability) {
 
                         // helpfull
@@ -69,6 +75,7 @@ function check_ability(char_id = -1, ability_type, defender = null, attack = nul
 
         case "start_turn":
             for (let i = 0; i < char_ist.length; i++) {
+                    if (!char_ist[i].alive) continue;
                     switch (char_ist[i].ability) {
                         // no ability
                         case 100:
@@ -79,6 +86,7 @@ function check_ability(char_id = -1, ability_type, defender = null, attack = nul
 
         case "end_turn":
             for (let i = 0; i < char_ist.length; i++) {
+                    if (!char_ist[i].alive) continue;
                     switch (char_ist[i].ability) {
 
                         // positivity
@@ -264,6 +272,7 @@ function check_crisis(char_id = -1){
 
     if (char_id === -1) {
         for (let i = 0; i < char_ist.length; i++) {
+            if (!char_ist[i].alive) continue;
             if (char_ist[i].stats_instance.hp <= char_ist[i].stats_instance.max_hp * 0.5 && !char_ist[i].crisis) {
                 char_ist[i].crisis = true;
                 console.log(char_ist[i].name + " is in crisis!");
@@ -277,6 +286,7 @@ function check_crisis(char_id = -1){
         }
         return;
     }
+    if (!char_ist[char_id].alive) return;
     if (char_ist[char_id].stats_instance.hp <= char_ist[char_id].stats_instance.max_hp * 0.5 && !char_ist[char_id].crisis) {
                 char_ist[char_id].crisis = true;
                 console.log(char_ist[char_id].name + " is in crisis!");
