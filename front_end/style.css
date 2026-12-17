@@ -1,76 +1,153 @@
-/* 1. Reset di base: togliamo margini di default del browser */
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
-/* 2. Rendiamo il body alto tutta la finestra */
 html,
 body {
-  height: 100%;
-  font-family: Arial, sans-serif;
-}
-
-/* 3. Il contenitore principale: flex orizzontale che occupa tutto */
-.contenitore-principale {
-  display: flex; /* mette i figli in riga */
-  height: 100%; /* occupa tutta l'altezza */
   width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "Press Start 2P", monospace;
 }
 
-/* 4. Le due colonne */
-.colonna-sinistra {
-  width: 60%;
-  background-color: #f0f0f0;
-  padding: 20px;
-  display: flex;
-  flex-direction: column; /* le righe vanno una sopra l'altra */
-  justify-content: space-between; /* una riga in alto, una in basso */
-  gap: 20px;
-}
-
-.colonna-destra {
-  width: 40%;
-  background-color: #dcdcdc;
-  padding: 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-/* 5. Le righe di quadrati */
-.riga-quadrati {
-  display: flex;
-  gap: 20px;
-  flex: 1; /* ogni riga prende metà dell'altezza disponibile */
-}
-
-/* 6. I singoli quadrati placeholder */
-.quadrato {
-  flex: 1;
-  background-color: #ffffff;
-  border: 2px solid #999;
-  border-radius: 8px;
-  overflow: visible;
-  display: flex;
-  flex-direction: column;
+.contenitore-principale {
   position: relative;
-  transition:
-    border-color 0.2s,
-    box-shadow 0.2s;
+  isolation: isolate;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  background:
+    radial-gradient(ellipse at 50% 54%, rgb(91 78 67 / 42%), transparent 62%),
+    linear-gradient(180deg, #252b30 0%, #303133 42%, #292827 70%, #171a1b 100%);
+  color: #f7f4df;
 }
 
-/* Turno attivo: bordo giallo acceso + alone */
+.colonna-sinistra {
+  position: relative;
+  width: 56%;
+  min-width: 0;
+  padding: 2.5vh 2vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: visible;
+  background: transparent;
+}
+
+.contenitore-principale::before,
+.contenitore-principale::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+}
+
+.contenitore-principale::before {
+  opacity: 0.22;
+  background:
+    linear-gradient(90deg, transparent 49.7%, #111619 50%, transparent 50.3%),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 47px,
+      rgb(10 13 15 / 75%) 48px,
+      transparent 50px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 63px,
+      rgb(10 13 15 / 65%) 64px,
+      transparent 66px
+    );
+  mask-image: linear-gradient(180deg, #000 0%, #000 43%, transparent 73%);
+}
+
+.contenitore-principale::after {
+  top: 53%;
+  background:
+    linear-gradient(180deg, transparent, rgb(9 12 13 / 45%)),
+    repeating-linear-gradient(
+      0deg,
+      transparent 0,
+      transparent 30px,
+      rgb(9 12 13 / 50%) 31px,
+      transparent 33px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 48px,
+      rgb(9 12 13 / 50%) 49px,
+      transparent 51px
+    );
+  transform: perspective(240px) rotateX(22deg) scale(1.35);
+  transform-origin: top;
+  opacity: 0.3;
+}
+
+.riga-quadrati {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  align-items: center;
+  justify-content: space-around;
+  gap: 1vw;
+}
+
+.riga-quadrati:first-child {
+  padding-left: 24%;
+  justify-content: flex-end;
+  z-index: 3;
+  transform: translateX(30%);
+}
+
+.riga-quadrati:last-child {
+  padding-right: 24%;
+  justify-content: flex-start;
+}
+
+.quadrato {
+  position: relative;
+  display: flex;
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  background: transparent;
+  transition: filter 0.2s;
+}
+
+.quadrato:nth-child(1) {
+  transform: translateY(3%);
+}
+
+.quadrato:nth-child(2) {
+  transform: translateY(-4%);
+}
+
+.quadrato:nth-child(3) {
+  transform: translateY(2%);
+}
+
 .quadrato.active {
-  border-color: #ffaa00;
-  box-shadow: 0 0 10px #ffaa00;
+  filter: drop-shadow(0 0 10px rgb(255 190 73 / 48%));
 }
 
-/* Personaggio KO: sprite e informazioni scuriti, senza oscurare il tooltip. */
-.quadrato.ko .card-sprite,
+.quadrato.ko .card-sprite {
+  filter: brightness(0.48) grayscale(0.8);
+}
+
 .quadrato.ko .card-info {
-  filter: brightness(0.5) grayscale(0.7);
+  filter: brightness(0.65) grayscale(0.65);
 }
 
 .quadrato.card-con-tooltip:hover,
@@ -78,19 +155,175 @@ body {
   z-index: 4;
 }
 
+.card-sprite {
+  position: absolute;
+  top: 5%;
+  left: 50%;
+  width: 68%;
+  height: 72%;
+  flex-shrink: 0;
+  background: transparent;
+  transform: translateX(-50%);
+}
+
+.card-sprite .sprite-fallback {
+  display: none;
+}
+
+.card-sprite img {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 5px 2px rgb(0 0 0 / 48%));
+  transform: translateX(-50%);
+}
+
+.riga-quadrati:first-child .card-sprite img {
+  transform: translateX(-50%) scaleX(-1);
+}
+
+.card-info {
+  position: absolute;
+  z-index: 1;
+  right: 10%;
+  bottom: 2%;
+  left: 10%;
+  padding: 4px 5px 3px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 1px solid rgb(224 210 174 / 42%);
+  background: rgb(19 23 25 / 76%);
+  box-shadow: none;
+  color: #f7f1dc;
+  font-size: clamp(8px, 0.7vw, 10px);
+}
+
+.quadrato.active .card-info {
+  border-color: #f2c56c;
+  box-shadow:
+    0 0 0 1px rgb(242 197 108 / 50%),
+    2px 2px 0 rgb(0 0 0 / 35%);
+}
+
+.card-header,
+.card-sub {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.card-header {
+  font-size: 1.08em;
+  font-weight: bold;
+}
+
+.card-header span:first-child,
+.card-sub > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-sub {
+  justify-content: flex-start;
+  color: #d3cbb5;
+  font-size: 0.88em;
+}
+
+.card-types {
+  display: flex;
+  flex-shrink: 0;
+  gap: 2px;
+}
+
+.card-type {
+  padding: 1px 3px;
+  border: 1px solid rgb(255 255 255 / 27%);
+  background: rgb(30 34 35 / 80%);
+  color: #f6f1dc;
+  font-family: inherit;
+  font-size: 0.8em;
+  text-transform: capitalize;
+}
+
+.bar {
+  position: relative;
+  height: 11px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  overflow: hidden;
+  border: 1px solid rgb(0 0 0 / 60%);
+  background: #292c2c;
+}
+
+.bar-fill {
+  height: 100%;
+  transition: width 0.3s;
+}
+
+.bar-hp .bar-fill {
+  background: #68bd62;
+}
+
+.bar-hp.mid .bar-fill {
+  background: #e6a949;
+}
+
+.bar-hp.low .bar-fill {
+  background: #dc5d54;
+}
+
+.bar-exp .bar-fill {
+  background: #63a8e8;
+}
+
+.bar-label {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 2px;
+  color: #fff4d8;
+  font-size: 6px;
+  line-height: 1;
+  white-space: nowrap;
+  text-shadow: 1px 1px #111;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.12s;
+}
+
+.quadrato:hover .bar-label,
+.quadrato:focus-visible .bar-label {
+  opacity: 1;
+}
+
 .card-tooltip {
   position: absolute;
   z-index: 5;
-  top: 8px;
-  width: 100%;
+  top: 50%;
+  left: 50%;
+  width: max-content;
+  max-width: min(320px, 70vw);
+  padding: 10px 12px;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  border: 1px solid #555;
-  border-radius: 6px;
-  background-color: #1e1e1e;
+  border: 2px solid #e9e4c8;
+  background: rgb(22 27 30 / 96%);
   color: #fff;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 55%);
+  font-family: Arial, sans-serif;
   font-size: 13px;
   font-weight: normal;
   line-height: 1.35;
@@ -99,19 +332,18 @@ body {
   overflow-wrap: anywhere;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(4px);
+  transform: translate(-50%, -46%);
   transition:
     opacity 0.15s ease,
     transform 0.15s ease,
     visibility 0.15s;
 }
 
-
 .card-con-tooltip:hover .card-tooltip,
 .card-con-tooltip:focus-visible .card-tooltip {
   opacity: 1;
   visibility: visible;
-  transform: translateY(0);
+  transform: translate(-50%, -50%);
 }
 
 .card-tooltip-title {
@@ -143,117 +375,135 @@ body {
   color: #ff7b72;
 }
 
-/* 7. Il blocco terminale a destra */
+.colonna-destra {
+  position: relative;
+  z-index: 2;
+  width: 24%;
+  min-width: 0;
+  padding: 2.5vh 1vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .terminale {
-  flex: 3;
-  background-color: #1e1e1e;
-  color: #00ff00;
-  font-family: monospace;
-  padding: 15px;
-  border-radius: 8px;
-  overflow-y: auto; /* se il testo è troppo, scrolla */
+  flex: 0 0 20%;
+  min-height: 0;
+  padding: 2.5vh 1.2vw;
+  overflow-y: auto;
+  border: 0;
+  background: rgb(13 17 20 / 32%);
+  color: #e7e2ce;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(7px, 0.58vw, 9px);
+  line-height: 1.8;
   white-space: pre-wrap;
   word-break: break-word;
 }
 
-/* 8. Lo spazio per i pulsanti */
 .area-pulsanti {
-  flex: 1;
+  position: absolute;
+  top: 75%;
+  left: 1vw;
+  right: 1vw;
+  flex: 0 0 auto;
+  width: auto;
+  max-height: 230px;
   min-height: 0;
-  background-color: #ffffff;
-  border: 2px dashed #999;
-  border-radius: 8px;
-  padding: 15px;
-
+  padding: 0;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-template-rows: repeat(2, 1fr); /* 2 righe */
-  gap: 10px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 5px;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  transform: translateY(-50%);
 }
 
 .pulsante {
-  /* niente padding fisso: la dimensione la detta la cella del grid */
-  padding: 8px;
-  font-size: clamp(14px, 2vw, 22px); /* testo che cresce con lo spazio */
-  text-align: center;
-  background-color: #f5f5f5;
-  border: 1px solid #888;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: background-color 0.15s;
-
-  /* centro il testo sia in orizzontale sia in verticale */
+  position: relative;
+  min-width: 0;
+  padding: 4px;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  /* Il tooltip deve poter uscire dai confini del pulsante senza essere tagliato. */
-  overflow: visible;
-  position: relative;
+  border: 1px solid rgb(233 228 200 / 62%);
+  border-radius: 0;
+  background: rgb(19 23 25 / 76%);
+  box-shadow: none;
+  color: #f7f4df;
+  font-family: inherit;
+  font-size: clamp(7px, 0.62vw, 9px);
+  line-height: 1.4;
+  text-align: center;
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    transform 80ms steps(2, end);
 }
 
-.pulsante:hover:not(:disabled):not(.pulsante-mossa) {
-  background-color: #e2e2e2;
+.pulsante:hover:not(:disabled),
+.pulsante:focus-visible:not(:disabled) {
+  outline: none;
+  background-color: rgb(82 88 81 / 90%);
+  transform: translate(-1px, -1px);
 }
 
 .pulsante-mossa {
-  color: #1b1b1b;
+  border-color: rgb(241 210 164 / 75%);
+  color: #fff8e4;
   font-weight: 600;
-  border-color: rgb(0 0 0 / 28%);
-}
-
-.pulsante-mossa:hover:not(:disabled) {
-  filter: brightness(0.92);
 }
 
 .pulsante-mossa[data-type="fire"],
 .card-type[data-type="fire"] {
-  background-color: #f6a17a;
+  background-color: rgb(166 77 57 / 70%);
 }
 
 .pulsante-mossa[data-type="water"],
 .card-type[data-type="water"] {
-  background-color: #8cc9eb;
+  background-color: rgb(54 117 155 / 70%);
 }
 
 .pulsante-mossa[data-type="grass"],
 .card-type[data-type="grass"] {
-  background-color: #9bcf8a;
+  background-color: rgb(76 126 67 / 74%);
 }
 
 .pulsante-mossa[data-type="electro"],
 .card-type[data-type="electro"] {
-  background-color: #f3df78;
+  background-color: rgb(155 127 48 / 76%);
 }
 
 .pulsante-mossa[data-type="ice"],
 .card-type[data-type="ice"] {
-  background-color: #b9e2e8;
+  background-color: rgb(73 128 139 / 74%);
 }
 
 .pulsante-mossa[data-type="ground"],
 .card-type[data-type="ground"] {
-  background-color: #d1b184;
+  background-color: rgb(133 100 59 / 78%);
 }
 
 .pulsante-mossa[data-type="wind"],
 .card-type[data-type="wind"] {
-  background-color: #a9d8bd;
+  background-color: rgb(67 119 89 / 76%);
 }
 
 .pulsante-mossa[data-type="steel"],
 .card-type[data-type="steel"] {
-  background-color: #b8c0c9;
+  background-color: rgb(95 107 120 / 82%);
 }
 
 .pulsante-mossa[data-type="spirit"],
 .card-type[data-type="spirit"] {
-  background-color: #b9a2d0;
+  background-color: rgb(107 83 133 / 78%);
 }
 
 .pulsante-mossa[data-type="light"],
 .card-type[data-type="light"] {
-  background-color: #f5e7a1;
+  background-color: rgb(145 124 59 / 78%);
 }
 
 .pulsante-switch {
@@ -274,19 +524,19 @@ body {
 .pulsante-tooltip {
   position: absolute;
   z-index: 3;
+  bottom: calc(100% + 7px);
   left: 50%;
-  bottom: calc(100% + 8px);
   width: max-content;
   max-width: min(320px, 70vw);
-  padding: 10px 12px;
+  padding: 9px 10px;
   display: flex;
   flex-direction: column;
   gap: 5px;
-  border: 1px solid #555;
-  border-radius: 6px;
-  background-color: #1e1e1e;
+  border: 2px solid #e9e4c8;
+  background: rgb(22 27 30 / 96%);
   color: #fff;
-  box-shadow: 0 4px 12px rgb(0 0 0 / 30%);
+  box-shadow: 4px 4px 0 rgb(0 0 0 / 50%);
+  font-family: Arial, sans-serif;
   font-size: 13px;
   font-weight: normal;
   line-height: 1.35;
@@ -303,19 +553,6 @@ body {
     visibility 0.15s;
 }
 
-.pulsante-tooltip::after {
-  position: absolute;
-  top: 100%;
-  left: 50%;
-  width: 8px;
-  height: 8px;
-  background-color: #1e1e1e;
-  border-right: 1px solid #555;
-  border-bottom: 1px solid #555;
-  content: "";
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
 .pulsante-con-tooltip:hover:not(:disabled) .pulsante-tooltip,
 .pulsante-con-tooltip:focus-visible .pulsante-tooltip {
   opacity: 1;
@@ -328,110 +565,111 @@ body {
 }
 
 .pulsante:disabled {
-  opacity: 0.4;
+  opacity: 0.48;
   cursor: not-allowed;
 }
 
 .pulsante.vuoto {
-  background-color: transparent;
   border-style: dashed;
+  background: rgb(19 24 28 / 30%);
 }
 
-/* ===== Card del personaggio ===== */
-.card-sprite {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 0.9;
-  background-color: #eee;
-  flex-shrink: 0; /* non si comprime se lo spazio è poco */
+@media (max-width: 760px) {
+  .contenitore-principale {
+    flex-direction: column;
+  }
+
+  .colonna-sinistra {
+    width: 100%;
+    height: 68%;
+    flex: 0 0 68%;
+    padding: 1vh 3vw;
+  }
+
+  .riga-quadrati:first-child {
+    padding-left: 18%;
+    transform: translateX(3%);
+  }
+
+  .riga-quadrati:last-child {
+    padding-right: 18%;
+  }
+
+  .card-info {
+    right: 5%;
+    left: 5%;
+    font-size: clamp(7px, 1.2vw, 9px);
+  }
+
+  .colonna-destra {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 68%;
+    height: 37%;
+    padding: 1vh 2vw 1.5vh 0;
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .terminale {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 32%;
+    height: 32%;
+    padding: 8px;
+    font-size: clamp(6px, 1vw, 8px);
+  }
+
+  .area-pulsanti {
+    top: 32%;
+    left: 0;
+    right: 2vw;
+    width: auto;
+    height: 76%;
+    max-height: 76%;
+    flex: 1;
+    align-self: center;
+    padding: 0;
+    gap: 5px;
+    transform: translateY(-50%);
+  }
+
+  .pulsante {
+    font-size: clamp(6px, 1vw, 8px);
+  }
 }
 
-.card-sprite .sprite-fallback {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 12px;
-  color: #888;
+@media (max-height: 560px) and (min-width: 761px) {
+  .colonna-sinistra {
+    padding-top: 1vh;
+    padding-bottom: 1vh;
+  }
+
+  .card-sprite {
+    height: 78%;
+  }
+
+  .card-info {
+    padding: 4px;
+    gap: 2px;
+  }
+
+  .colonna-destra {
+    padding-top: 1vh;
+    padding-bottom: 1vh;
+  }
+
+  .area-pulsanti {
+    max-height: 180px;
+  }
 }
 
-.card-sprite img {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 90%;
-  height: 100%;
-  object-fit: cover;
-  transform: translate(-50%, -50%);
-}
-
-.card-info {
-  flex: 1;
-  min-height: 0;
-  padding: 6px 8px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  font-size: clamp(10px, 1.1vw, 13px);
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  font-weight: bold;
-}
-
-.card-sub {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 0.85em;
-  color: #555;
-}
-
-.card-types {
-  display: flex;
-  gap: 4px;
-}
-
-.card-type {
-  padding: 1px 5px;
-  border: 1px solid rgb(0 0 0 / 28%);
-  border-radius: 4px;
-  color: #1b1b1b;
-  font-weight: 600;
-  text-transform: capitalize;
-}
-
-.bar {
-  height: 8px;
-  background-color: #e0e0e0;
-  border-radius: 4px;
-  overflow: hidden;
-  margin-top: 2px;
-}
-
-.bar-fill {
-  height: 100%;
-  transition: width 0.3s;
-}
-
-.bar-hp .bar-fill {
-  background-color: #4caf50;
-}
-.bar-hp.mid .bar-fill {
-  background-color: #ff9800;
-}
-.bar-hp.low .bar-fill {
-  background-color: #f44336;
-}
-.bar-exp .bar-fill {
-  background-color: #2196f3;
-}
-
-.bar-label {
-  font-size: 0.75em;
-  color: #666;
-  margin-top: -1px;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+  }
 }

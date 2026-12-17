@@ -352,21 +352,20 @@ function renderCard(el, c, isActive) {
         </div>
         <div class="card-info">
             <div class="card-header">
-                <span>${c.name}</span>
-                <span>Lv.${c.level}</span>
+                <span class="card-name">${c.name}</span>
+                <span class="card-level">Lv.${c.level}</span>
             </div>
             <div class="card-sub">
-                <span>${c.archetype}</span>
                 <span class="card-types">${typeBadges}</span>
             </div>
             <div class="bar bar-hp ${hpClass}">
                 <div class="bar-fill" style="width: ${hpPct}%"></div>
+                <span class="bar-label">${Math.round(hp)}/${Math.round(maxHp)}</span>
             </div>
-            <div class="bar-label">HP ${Math.round(hp)}/${Math.round(maxHp)}</div>
             <div class="bar bar-exp">
                 <div class="bar-fill" style="width: ${expPct}%"></div>
+                <span class="bar-label">${c.exp}/${expNeeded}</span>
             </div>
-            <div class="bar-label">EXP ${c.exp}/${expNeeded}</div>
         </div>
     `;
 
