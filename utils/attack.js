@@ -170,9 +170,6 @@ async function choose_move(id) {
   // Riempio fino a 4 con slot vuoti (il 4° è lo switch)
   moveButtons.push({ label: "Switch (not working)", value: "switch" });
 
-  const selectedMove = await waitForButtons(moveButtons);
-
-  console.log("\nChoose the target between\n");
   const targetButtons = [];
   for (let i = 0; i < char_ist.length; i++) {
     const c = char_ist[i];
@@ -185,9 +182,19 @@ async function choose_move(id) {
       disabled: c.alive === false,
     });
   }
-  console.log("\n");
 
-  const target = await waitForButtons(targetButtons);
+  let selectedMove;
+  let target;
+  do {
+    selectedMove = await waitForButtons(moveButtons);
+
+    console.log("\nChoose the target between\n");
+    targetButtons.forEach((button) => console.log(button.label));
+    console.log("\n");
+
+    target = await waitForButtons(targetButtons, { showBackButton: true });
+  } while (target === null);
+
   clearButtons();
 
   attack(char_ist[id], char_ist[target], selectedMove);

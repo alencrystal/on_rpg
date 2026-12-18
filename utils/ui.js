@@ -1,6 +1,100 @@
 import abilities from "../data/ability.json" with { type: "json" };
 
 const buttonsContainer = document.querySelector(".area-pulsanti");
+const BUTTONS_PER_ROW = 3;
+
+export const KEY_BINDINGS = {
+  up: "ArrowUp",
+  down: "ArrowDown",
+  left: "ArrowLeft",
+  right: "ArrowRight",
+  select: "x",
+  back: "z",
+};
+
+const normalizeKey = (key) => (key.length === 1 ? key.toLowerCase() : key);
+
+function findDirectionalButton(currentButton, buttons, direction) {
+  if (!currentButton) {
+    return null;
+  }
+
+  const rows = [];
+  let row = [];
+
+  buttons.forEach((button) => {
+    const spansRow =
+      button.classList.contains("pulsante-switch") ||
+      button.classList.contains("pulsante-indietro");
+
+    if (spansRow) {
+      if (row.length > 0) {
+        rows.push(row);
+        row = [];
+      }
+      rows.push([{ button, column: Math.floor(BUTTONS_PER_ROW / 2) }]);
+      return;
+    }
+
+    row.push({ button, column: row.length });
+    if (row.length === BUTTONS_PER_ROW) {
+      rows.push(row);
+      row = [];
+    }
+  });
+
+  if (row.length > 0) {
+    rows.push(row);
+  }
+
+  const rowIndex = rows.findIndex((buttons) =>
+    buttons.some((entry) => entry.button === currentButton),
+  );
+  if (rowIndex < 0) {
+    return currentButton;
+  }
+
+  const currentEntry = rows[rowIndex].find(
+    (entry) => entry.button === currentButton,
+  );
+
+  if (direction === "left" || direction === "right") {
+    const candidates = rows[rowIndex].filter(
+      (entry) =>
+        !entry.button.disabled &&
+        (direction === "right"
+          ? entry.column > currentEntry.column
+          : entry.column < currentEntry.column),
+    );
+    candidates.sort((a, b) =>
+      direction === "right" ? a.column - b.column : b.column - a.column,
+    );
+    return candidates[0]?.button ?? currentButton;
+  }
+
+  const rowStep = direction === "down" ? 1 : -1;
+  for (
+    let targetRowIndex = rowIndex + rowStep;
+    targetRowIndex >= 0 && targetRowIndex < rows.length;
+    targetRowIndex += rowStep
+  ) {
+    const candidates = rows[targetRowIndex].filter(
+      (entry) => !entry.button.disabled,
+    );
+    if (candidates.length === 0) {
+      continue;
+    }
+
+    return candidates.reduce((closest, entry) =>
+      Math.abs(entry.column - currentEntry.column) <
+      Math.abs(closest.column - currentEntry.column)
+        ? entry
+        : closest,
+    ).button;
+  }
+
+  return currentButton;
+}
 
 function getSpriteUrl(sprite) {
   const clean = (sprite || "unknown").toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -126,9 +220,7 @@ function appendStatTooltipRow(container, label, base, current) {
           ? "card-tooltip-change card-tooltip-change-positive"
           : "card-tooltip-change card-tooltip-change-negative";
       change.textContent =
-        difference > 0
-          ? `+${formatStat(difference)}`
-          : formatStat(difference);
+        difference > 0 ? `+${formatStat(difference)}` : formatStat(difference);
       row.appendChild(change);
     }
   }
@@ -169,22 +261,12 @@ function renderCharacterTooltip(card, character) {
     appendStatTooltipRow(tooltip, label, base, current);
   });
 
-  appendTooltipRow(
-    tooltip,
-    "Tipo",
-    character.type.join(", ") || "Nessuno",
-  );
-  appendTooltipRow(
-    tooltip,
-    "Archetipo",
-    character.archetype || "Nessuno",
-  );
+  appendTooltipRow(tooltip, "Tipo", character.type.join(", ") || "Nessuno");
+  appendTooltipRow(tooltip, "Archetipo", character.archetype || "Nessuno");
   appendTooltipRow(
     tooltip,
     "Abilità",
-    ability
-      ? `${ability.name}: ${ability.description}`
-      : "Non specificata",
+    ability ? `${ability.name}: ${ability.description}` : "Non specificata",
   );
 
   if (character.crisis || character.actived_ability) {
@@ -204,7 +286,10 @@ function renderCharacterTooltip(card, character) {
   card.classList.add("card-con-tooltip");
   card.tabIndex = 0;
   card.setAttribute("role", "group");
-  card.setAttribute("aria-label", `${character.name}, livello ${character.level}`);
+  card.setAttribute(
+    "aria-label",
+    `${character.name}, livello ${character.level}`,
+  );
   card.setAttribute("aria-describedby", tooltipIdValue);
 }
 
@@ -265,12 +350,18 @@ function renderButtonLabel(button, element) {
  * @param {Array<{label: string, value: any, disabled?: boolean, details?: object} | null>} buttons
  *        Ogni elemento è un pulsante, oppure `null` per uno slot vuoto (visibile ma non cliccabile).
  *        Se è presente `details`, il pulsante mostra le informazioni della mossa in hover.
+ * @param {{showBackButton?: boolean}} options
+ *        Se true, aggiunge un pulsante Indietro a tutta larghezza che risolve con `null`.
  */
-export function waitForButtons(buttons) {
+export function waitForButtons(buttons, { showBackButton = false } = {}) {
   return new Promise((resolve) => {
     buttonsContainer.innerHTML = "";
 
-    buttons.forEach((btn) => {
+    const buttonsToRender = showBackButton
+      ? [...buttons, { label: "Indietro", value: null, isBackButton: true }]
+      : buttons;
+
+    buttonsToRender.forEach((btn) => {
       const el = document.createElement("button");
       el.className = "pulsante";
 
@@ -283,6 +374,9 @@ export function waitForButtons(buttons) {
         if (btn.value === "switch") {
           el.classList.add("pulsante-switch");
         }
+        if (btn.isBackButton) {
+          el.classList.add("pulsante-indietro");
+        }
         renderButtonLabel(btn, el);
         if (btn.disabled) {
           el.disabled = true;
@@ -292,6 +386,7 @@ export function waitForButtons(buttons) {
             buttonsContainer
               .querySelectorAll("button")
               .forEach((b) => (b.disabled = true));
+            window.removeEventListener("keydown", handleKeydown);
             resolve(btn.value);
           });
         }
@@ -299,6 +394,53 @@ export function waitForButtons(buttons) {
 
       buttonsContainer.appendChild(el);
     });
+
+    const buttonsInGrid = Array.from(
+      buttonsContainer.querySelectorAll("button"),
+    );
+    const availableButtons = buttonsInGrid.filter((button) => !button.disabled);
+    const backButton = buttonsContainer.querySelector(
+      ".pulsante-indietro:not(:disabled)",
+    );
+    let selectedButton = availableButtons[0] ?? null;
+
+    const selectButton = (button) => {
+      selectedButton?.classList.remove("tastiera-selezionato");
+      selectedButton = button;
+      selectedButton?.classList.add("tastiera-selezionato");
+      selectedButton?.focus({ preventScroll: true });
+    };
+
+    const handleKeydown = (event) => {
+      if (event.ctrlKey || event.altKey || event.metaKey) {
+        return;
+      }
+
+      const pressedKey = normalizeKey(event.key);
+      const directionByKey = {
+        [normalizeKey(KEY_BINDINGS.up)]: "up",
+        [normalizeKey(KEY_BINDINGS.down)]: "down",
+        [normalizeKey(KEY_BINDINGS.left)]: "left",
+        [normalizeKey(KEY_BINDINGS.right)]: "right",
+      };
+      const direction = directionByKey[pressedKey];
+
+      if (direction) {
+        event.preventDefault();
+        selectButton(
+          findDirectionalButton(selectedButton, buttonsInGrid, direction),
+        );
+      } else if (pressedKey === normalizeKey(KEY_BINDINGS.select)) {
+        event.preventDefault();
+        selectedButton?.click();
+      } else if (pressedKey === normalizeKey(KEY_BINDINGS.back) && backButton) {
+        event.preventDefault();
+        backButton.click();
+      }
+    };
+
+    selectButton(selectedButton);
+    window.addEventListener("keydown", handleKeydown);
   });
 }
 

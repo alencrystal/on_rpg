@@ -450,6 +450,13 @@ body {
   transform: translate(-1px, -1px);
 }
 
+.pulsante.tastiera-selezionato:not(:disabled) {
+  z-index: 1;
+  outline: 2px solid #f2c56c;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgb(242 197 108 / 24%);
+}
+
 .pulsante-mossa {
   border-color: rgb(241 210 164 / 75%);
   color: #fff8e4;
@@ -507,6 +514,10 @@ body {
 }
 
 .pulsante-switch {
+  grid-column: 1 / -1;
+}
+
+.pulsante-indietro {
   grid-column: 1 / -1;
 }
 
